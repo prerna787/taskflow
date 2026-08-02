@@ -1,0 +1,266 @@
+/* ===========================================================
+   TaskFlow — dispatch-board theme
+   Token system:
+   bg        #14161a  (warehouse floor)
+   panel     #1e2126
+   line      #33383f
+   text      #e8e6e1
+   muted     #9aa0a8
+   accent    #f5c400  (dispatch yellow)
+   high      #e5484d
+   medium    #f5a623
+   low       #3fb27f
+   =========================================================== */
+
+* { box-sizing: border-box; }
+
+:root {
+  --bg: #14161a;
+  --panel: #1e2126;
+  --line: #33383f;
+  --text: #e8e6e1;
+  --muted: #9aa0a8;
+  --accent: #f5c400;
+  --high: #e5484d;
+  --medium: #f5a623;
+  --low: #3fb27f;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+h1, h2, h3 {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Sticky top bar (Task: position: sticky) ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  background: #101114;
+  border-bottom: 2px solid var(--accent);
+}
+
+.topbar__brand { display: flex; align-items: center; gap: 14px; }
+
+.topbar__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #14161a;
+  font-weight: 700;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.topbar h1 { font-size: 1.25rem; }
+.topbar__sub { margin: 2px 0 0; color: var(--muted); font-size: 0.8rem; }
+
+.topbar__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dot--pending { background: var(--medium); }
+.dot--online { background: var(--low); }
+.dot--offline { background: var(--high); }
+
+/* ---------- Layout ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 24px;
+  padding: 24px 28px 60px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 20px 22px;
+  margin: 0;
+}
+
+.panel--form { position: sticky; top: 84px; }
+
+/* ---------- Form ---------- */
+.field { margin-bottom: 14px; }
+
+.field label {
+  display: block;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+  width: 100%;
+  padding: 9px 11px;
+  background: #14161a;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+input:focus, select:focus, textarea:focus, button:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.field__error {
+  color: var(--high);
+  font-size: 0.78rem;
+  margin: 6px 0 0;
+}
+
+.btn {
+  border: none;
+  border-radius: 5px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.btn--primary { background: var(--accent); color: #14161a; width: 100%; }
+.btn--ghost { background: transparent; border: 1px solid var(--accent); color: var(--accent); width: 100%; margin-top: 10px; }
+.btn--small { background: var(--line); color: var(--text); padding: 8px 12px; }
+
+.quickadd {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--line);
+}
+.quickadd h3 { font-size: 0.95rem; margin-bottom: 6px; }
+.quickadd__hint { color: var(--muted); font-size: 0.78rem; margin: 0 0 10px; }
+
+/* ---------- Board ---------- */
+.board__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.board__controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.board__controls input, .board__controls select { width: auto; }
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px;
+  margin: 0;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  min-height: 120px;
+}
+
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  margin: 0 6px;
+  background: #181a1f;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--medium);
+  border-radius: 6px;
+}
+
+.task-item[data-priority="high"] { border-left-color: var(--high); }
+.task-item[data-priority="medium"] { border-left-color: var(--medium); }
+.task-item[data-priority="low"] { border-left-color: var(--low); }
+
+.task-item__id {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+  min-width: 42px;
+}
+
+.task-item__body { flex: 1; }
+.task-item__title { font-weight: 600; margin: 0 0 4px; }
+.task-item__meta { font-size: 0.78rem; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.badge--high { background: rgba(229,72,77,0.15); color: var(--high); }
+.badge--medium { background: rgba(245,166,35,0.15); color: var(--medium); }
+.badge--low { background: rgba(63,178,127,0.15); color: var(--low); }
+
+.task-item__actions { display: flex; gap: 6px; }
+.task-item__actions button {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 5px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 0.78rem;
+}
+.task-item__actions button:hover { border-color: var(--accent); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap;
+}
+
+.empty-state {
+  padding: 30px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* ---------- Breakpoints ---------- */
+@media (max-width: 768px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .panel--form { position: static; }
+  .board__toolbar { flex-direction: column; align-items: stretch; }
+}
+
+@media (max-width: 480px) {
+  .topbar { padding: 10px 14px; flex-direction: column; align-items: flex-start; gap: 8px; }
+  form#taskForm { display: flex; flex-direction: column; }
+  .task-item { flex-direction: column; }
+  .task-item__actions { align-self: flex-end; }
+  .layout { padding: 14px; gap: 16px; }
+}

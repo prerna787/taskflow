@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Dispatch Board</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="topbar__mark">TF</span>
+      <div>
+        <h1>TaskFlow</h1>
+        <p class="topbar__sub">Dark-store engineering dispatch board</p>
+      </div>
+    </div>
+    <div class="topbar__status">
+      <span id="connectionDot" class="dot dot--pending"></span>
+      <span id="connectionLabel">connecting…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel panel--form" aria-labelledby="addTaskHeading">
+      <h2 id="addTaskHeading">New ticket</h2>
+
+      <form id="taskForm" novalidate>
+        <div class="field">
+          <label for="titleInput">Title</label>
+          <input id="titleInput" name="title" type="text" placeholder="e.g. Recalibrate scanner at Bay 3" autocomplete="off" />
+          <p class="field__error" id="titleError" hidden>Title can't be empty.</p>
+        </div>
+
+        <div class="field">
+          <label for="dueDateInput">Due date</label>
+          <input id="dueDateInput" name="due_date" type="text" placeholder="e.g. 2026-08-10 or next friday" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="priorityInput">Priority</label>
+          <select id="priorityInput" name="priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="projectInput">Project ID</label>
+          <input id="projectInput" name="project_id" type="number" min="1" value="1" />
+        </div>
+
+        <button type="submit" class="btn btn--primary">Add ticket</button>
+      </form>
+
+      <div class="quickadd">
+        <h3>Quick-add (AI parsed)</h3>
+        <p class="quickadd__hint">Describe it in plain English — priority and due date are inferred automatically.</p>
+        <textarea id="quickAddInput" rows="3" placeholder="e.g. Fix the freezer sensor ASAP, next friday latest"></textarea>
+        <button id="quickAddBtn" type="button" class="btn btn--ghost">Parse &amp; add</button>
+      </div>
+    </section>
+
+    <section class="panel panel--board">
+      <div class="board__toolbar">
+        <h2>Tickets</h2>
+        <div class="board__controls">
+          <label for="searchInput" class="sr-only">Search by exact title</label>
+          <input id="searchInput" type="text" placeholder="Search exact title…" />
+          <select id="searchAlgo">
+            <option value="binary">binary search</option>
+            <option value="linear">linear search</option>
+          </select>
+          <button id="searchBtn" class="btn btn--small">Find</button>
+
+          <select id="sortSelect">
+            <option value="">unsorted</option>
+            <option value="priority">sort: priority</option>
+            <option value="due_date">sort: due date</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="taskList" class="task-list" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
