@@ -16,6 +16,7 @@ from sqlalchemy import func
 from . import models, schemas
 from .database import engine, get_db
 from .middleware import log_requests_middleware
+from .algorithms import insertion_sort, binary_search, linear_search, PRIORITY_RANK
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -127,11 +128,68 @@ def list_tasks(
     sort: str | None = Query(default=None, description="priority | due_date"),
     db: Session = Depends(get_db),
 ):
-    tasks = db.query(models.Task).all()
-    # NOTE: sort=priority / sort=due_date is handled by the Section 2
-    # algorithms engine (insertion_sort) — see the override further down
-    # in this file where this route is effectively extended.
-    return tasks
+    """
+    Section 2: when `sort` is given, ordering is produced by our own
+    insertion_sort(records, key) — never the DB's ORDER BY, never Python's
+    built-in sorted()/list.sort().
+    """
+    orm_tasks = db.query(models.Task).all()
+    records = [
+        {
+            "id": t.id,
+            "title": t.title,
+            "description": t.description,
+            "priority": t.priority,
+            "due_date": t.due_date,
+            "status": t.status,
+            "project_id": t.project_id,
+        }
+        for t in orm_tasks
+    ]
+
+    if sort == "priority":
+        for r in records:
+            r["_priority_rank"] = PRIORITY_RANK.get(r["priority"], 0)
+        insertion_sort(records, "_priority_rank")
+        for r in records:
+            r.pop("_priority_rank", None)
+    elif sort == "due_date":
+        for r in records:
+            r["_due_sort_key"] = r["due_date"] or ""
+        insertion_sort(records, "_due_sort_key")
+        for r in records:
+            r.pop("_due_sort_key", None)
+
+    return records
+
+
+@app.get("/tasks/search")
+def search_tasks(
+    title: str = Query(..., description="exact task title to find"),
+    algo: str = Query(default="binary", description="binary | linear"),
+    db: Session = Depends(get_db),
+):
+    """
+    Section 2: builds an in-memory {"id","title"} index from the real
+    tasks table, then locates the exact title match using binary_search
+    (after sorting the index with insertion_sort) or linear_search over
+    the unsorted index.
+    """
+    orm_tasks = db.query(models.Task).all()
+    index = [{"id": t.id, "title": t.title} for t in orm_tasks]
+
+    if algo == "linear":
+        found_at = linear_search(index, title, "title")
+    else:
+        insertion_sort(index, "title")
+        found_at = binary_search(index, title, "title")
+
+    if found_at == -1:
+        raise HTTPException(status_code=404, detail="no task with that exact title")
+
+    matched_id = index[found_at]["id"]
+    task = db.query(models.Task).filter(models.Task.id == matched_id).first()
+    return schemas.TaskOut.model_validate(task)
 
 
 @app.get("/tasks/{task_id}", response_model=schemas.TaskOut)
