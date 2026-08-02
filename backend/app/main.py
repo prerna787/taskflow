@@ -17,6 +17,7 @@ from . import models, schemas
 from .database import engine, get_db
 from .middleware import log_requests_middleware
 from .algorithms import insertion_sort, binary_search, linear_search, PRIORITY_RANK
+from .quick_add import parse_task_description
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -221,3 +222,39 @@ def delete_task(task_id: int, db: Session = Depends(get_db)):
     db.delete(task)
     db.commit()
     return {"deleted": True, "id": task_id}
+
+
+# ============================= Quick-add (Section 3) =============================
+@app.post("/tasks/quick-add", response_model=schemas.TaskOut, status_code=201)
+def quick_add_task(payload: schemas.QuickAddRequest, db: Session = Depends(get_db)):
+    """
+    Accepts one free-text description + a project_id, parses it with the
+    Section 3 mock (or, optionally, a real LLM behind USE_REAL_LLM), and
+    creates a real row in the SAME tasks table the rest of the app uses —
+    through the same get_db dependency as every other endpoint here.
+    """
+    project = db.query(models.Project).filter(models.Project.id == payload.project_id).first()
+    if not project:
+        raise HTTPException(
+            status_code=422,
+            detail="project_id does not reference an existing project",
+        )
+
+    parsed = parse_task_description(payload.description)
+
+    # Validate against the same Pydantic model used by CRUD before writing.
+    try:
+        candidate = schemas.TaskCreate(
+            title=parsed["title"],
+            priority=parsed["priority"],
+            due_date=parsed["due_date_hint"],
+            project_id=payload.project_id,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+    task = models.Task(**candidate.model_dump())
+    db.add(task)
+    db.commit()
+    db.refresh(task)
+    return task
